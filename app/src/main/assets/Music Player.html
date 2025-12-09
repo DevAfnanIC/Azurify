@@ -1,0 +1,660 @@
+<!-- MADE BY AFNAN
+@ Join My Discord: discord.gg/BKZsGW9na6
+@ Visit My Website: https://afnanix.vercel.app
+@ Discover codes on My Github: https://github.com/dev-afnan
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>Music Player</title>
+        <style>
+            @font-face {
+                font-family: "Bebas-Neue"; /* You can name it anything */
+                src: url("Fonts/Bebas-Neue.ttf") format("truetype");
+                font-weight: normal;
+                font-style: normal;
+            }
+            @font-face {
+                font-family: "NotoSansJP"; /* You can name it anything */
+                src: url("Fonts/NotoSansJP.ttf") format("truetype");
+                font-weight: 500;
+                font-style: normal;
+            }
+
+            @font-face {
+                font-family: "PlayFontBold"; /* You can name it anything */
+                src: url("Fonts/Play-Bold.ttf") format("truetype");
+                font-weight: normal;
+                font-style: normal;
+            }
+
+            @font-face {
+                font-family: "PlayFont"; /* You can name it anything */
+                src: url("Fonts/Play-Regular.ttf") format("truetype");
+                font-weight: normal;
+                font-style: normal;
+            }
+
+            .modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.85);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+            }
+
+            .modal.show {
+                opacity: 1;
+                pointer-events: all;
+            }
+
+            .modal-content {
+                width: 80%;
+                background: #1f2a47;
+                padding: 10px 20px;
+                border-radius: 20px;
+                text-align: center;
+                color: #fff;
+            }
+
+            .modal-content h2 {
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 2px solid white;
+                font-family: "PlayFontBold", sans-serif;
+            }
+
+            .modal-content p {
+                font-family: "PlayFont", sans-serif;
+                margin-bottom: 15px;
+                font-size: 16px;
+            }
+
+            #disclaimer-btn {
+                font-family: "PlayFontBold", sans-serif;
+                width: 45%;
+                padding: 10px;
+                border: none;
+                border-radius: 10px;
+                background: #3a4a6f;
+                color: #fff;
+                font-size: 16px;
+                cursor: pointer;
+                display: block;
+                margin: 0 auto;
+            }
+
+            body {
+                background: black;
+                margin: 0;
+                font-family: sans-serif;
+                color: white;
+                overflow: hidden;
+            }
+
+            body,
+            img,
+            button {
+                user-select: none; /* prevent text selection /
+-webkit-user-select: none;
+-webkit-touch-callout: none; / disable long-press menu on iOS/Android */
+            }
+
+            img {
+                user-drag: none;
+                -webkit-user-drag: none;
+                -moz-user-drag: none;  
+                -khtml-user-drag: none;
+                -webkit-touch-callout: none;
+                pointer-events: none;
+            }
+
+            /* --- LOADING SCREENS --- */
+            .loading-screen {
+                position: fixed;
+                inset: 0;
+                padding: 0 10px;
+                background: black;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                z-index: 9999;
+                opacity: 1;
+                transition: opacity 0.5s ease;
+            }
+
+            .loading-screen.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            #loading1 img {
+                max-width: 90px;
+                max-height: 90px;
+                border-radius: 20%;
+            }
+
+            #loading2 img {
+                max-width: 225px;
+                max-height: 225px;
+            }
+
+            .loading-screen p {
+                color: white;
+                font-family: "Bebas-Neue", sans-serif;
+                letter-spacing: 2px;
+                margin-top: 20px;
+                font-size: 34px;
+                color: #ccc;
+                text-align: center;
+            }
+
+            /* --- PLAYER STYLES --- */
+            body.app-loaded {
+                background: linear-gradient(to bottom, #3a4a6f, #1f2a47);
+                overflow: auto;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 0;
+                min-height: 100svh;
+                box-sizing: border-box;
+                transition: background 1s ease;
+            }
+
+            .player-container {
+                width: 100%;
+                max-width: 400px;
+                border-radius: 20px;
+                padding: 20px 0;
+                opacity: 0;
+                transition: opacity 1s ease;
+            }
+
+            body.app-loaded .player-container {
+                opacity: 1;
+                transform: translateY(-16px);
+            }
+
+            .cover-wrapper img {
+                width: 100%;
+                border-radius: 25px;
+            }
+
+            .song-info {
+                margin-top: 8px;
+            }
+
+            .title {
+                font-family: sans-serif, NotoSansJP;
+                font-size: 24px;
+                font-weight: 500;
+                width: 82%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                height: 30px;
+                margin-bottom: 8px;
+            }
+
+            .artist {
+                font-family: sans-serif;
+                font-size: 15px;
+                height: 21px;
+                color: #ccc;
+                display: flex;
+                align-items: center;
+                margin-bottom: 60px;
+            }
+
+            .progress-bar {
+                display: flex;
+                align-items: center;
+                margin: 15px 0;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .time {
+                font-size: 12px;
+                width: 30px;
+                text-align: center;
+            }
+
+            .slider {
+                flex-grow: 1;
+                height: 4px;
+                background: #888;
+                border-radius: 10px;
+                margin: 0 10px;
+                position: relative;
+                cursor: pointer;
+            }
+
+            .progress {
+                height: 100%;
+                width: 0%;
+                background: white;
+                border-radius: 10px;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+
+            .progress-head {
+                position: absolute;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 14px;
+                height: 14px;
+                background: white;
+                border-radius: 50%;
+                pointer-events: none;
+            }
+
+            .controls {
+                margin-top: 25px;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                position: relative;
+            }
+
+            .controls button {
+                background: none;
+                color: white;
+                font-size: 24px;
+                cursor: pointer;
+            }
+
+            button {
+                -webkit-tap-highlight-color: transparent;
+                border: none;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 48px;
+                height: 48px;
+            }
+
+            .controls img {
+                width: 90%;
+                height: 70%;
+            }
+
+            .play {
+                border-radius: 50%;
+                padding-left: 9px;
+                transition: padding-left 0.2s ease;
+            }
+
+            .play.disabled {
+                opacity: 0.5;
+                pointer-events: none;
+                cursor: default;
+            }
+
+            .play-btns-wrapper {
+                display: flex;
+                justify-content: center;
+                align-items: left;
+                gap: 30px;
+            }
+
+            .mode {
+                margin: auto;
+                margin-left: 0;
+            }
+
+            .tooltip {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                top: calc(100% + 25px);
+                background: rgba(0, 0, 0, 0.85);
+                padding: 10px;
+                border-radius: 8px;
+                font-size: 15px;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.5s ease, transform 0.5s ease;
+                white-space: nowrap;
+                z-index: 5;
+            }
+
+            .tooltip.show {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+
+            .cover-wrapper {
+                padding: 0 20px;
+            }
+
+            .content-wrapper {
+                padding: 0 15px;
+                position: relative;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- LOADING SCREENS -->
+        <div id="loading1" class="loading-screen">
+            <img id="app-logo" src="Icons/App Logo.png" alt="Logo" />
+        </div>
+        <div id="loading2" class="loading-screen hidden">
+            <img
+                id="headphone-icon"
+                src="Icons/Headphones.png"
+                alt="Headphones"
+            />
+            <p>Use Headphones For A Better Experience</p>
+        </div>
+        <!-- PLAYER UI -->
+        <div class="player-container">
+            <div class="cover-wrapper">
+                <img
+                    src="Covers/Epicurus.jpg"
+                    alt="Song Cover"
+                    class="cover-image"
+                    draggable="false"
+                    oncontextmenu="return false;"
+                />
+            </div>
+            <div class="content-wrapper">
+                <div class="song-info">
+                    <div class="title">エピクロスの虹はもう見えない</div>
+                    <div class="artist">SYNC.ART'S feat.Misato</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="time" id="current-time">00:00</div>
+                    <div class="slider" id="progress-container">
+                        <div class="progress" id="progress"></div>
+                        <div class="progress-head" id="progress-head"></div>
+                    </div>
+                    <div class="time" id="duration">03:28</div>
+                </div>
+                <div class="controls">
+                    <button class="mode" title="Mode: Playlist Loop">
+                        <img
+                            id="mode-icon"
+                            src="Icons/Playlist Loop.svg"
+                            alt="mode"
+                        />
+                    </button>
+                    <div class="play-btns-wrapper">
+                        <button class="prev">
+                            <img src="Icons/Prev.svg" alt="prev" />
+                        </button>
+                        <button class="play">
+                            <img src="Icons/Paused.svg" alt="play" />
+                        </button>
+                        <button class="next">
+                            <img src="Icons/Next.svg" alt="next" />
+                        </button>
+                    </div>
+                </div>
+                <audio
+                    id="player"
+                    src="Songs/Hidden Rainbows of Epicurus.mp3"
+                ></audio>
+                <div class="tooltip" id="mode-tooltip">Playlist Loop</div>
+            </div>
+        </div>
+
+        <!-- Disclaimer Modal -->
+        <div id="disclaimer-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Disclaimer</h2>
+                <p>
+                    This music player features songs from the rhythm game
+                    <strong>Arcaea</strong>. All music is credited to its
+                    respective composer. Cover art, including Arcaea song
+                    jackets, is © lowiro and their respective owners. This app
+                    is not affiliated with or endorsed by lowiro or the creators
+                    of Arcaea.
+                </p>
+                <button id="disclaimer-btn">I understand</button>
+            </div>
+        </div>
+        <script>
+                // --- Splash screens ---
+            const loading1 = document.getElementById("loading1");
+            const loading2 = document.getElementById("loading2");
+
+            // Disclaimer modal
+            const modal = document.getElementById("disclaimer-modal");
+            const modalBtn = document.getElementById("disclaimer-btn");
+
+            // Show modal if first launch
+            function showDisclaimerIfFirstLaunch() {
+              if (window.Android && window.Android.isFirstLaunch) {
+                const firstLaunch = window.Android.isFirstLaunch();
+                if (firstLaunch === "true") {
+                  modal.classList.add("show");
+                }
+              }
+            }
+
+            // Accept disclaimer and mark first launch done
+            function acceptDisclaimer() {
+              modal.classList.remove("show");
+              if (window.Android && window.Android.setFirstLaunchDone) {
+                window.Android.setFirstLaunchDone();
+              }
+            }
+
+            modalBtn.addEventListener("click", acceptDisclaimer);
+
+            // Switch from first loading screen to second after 2.5s
+            setTimeout(() => {
+              loading1.classList.add("hidden");
+              loading2.classList.remove("hidden");
+            }, 2500);
+
+            // Fade out the second loading screen after total 6.5s
+            setTimeout(() => {
+                loading2.classList.add("hidden");      // start fade
+                document.body.classList.add("app-loaded"); // show app content
+
+                    // Trigger system bar change 200ms after fade starts
+                setTimeout(() => {
+                    if (window.Android && window.Android.onSplashFinished) {
+                        window.Android.onSplashFinished();
+                    }
+                }, 200); // 
+
+                // Transitionend listener for modal logic
+                loading2.addEventListener("transitionend", function onFadeEnd(e) {
+                    if (e.propertyName === "opacity" && loading2.classList.contains("hidden")) {
+                        showDisclaimerIfFirstLaunch(); // modal logic
+                        loading2.removeEventListener("transitionend", onFadeEnd);
+                    }
+                });
+
+            }, 6500); // total 6.5s
+            // ---- MUSIC PLAYER CODE ----
+            const playBtnWrapper = document.querySelector(".play");
+            const playBtn = playBtnWrapper.querySelector("img");
+            const prevBtn = document.querySelector(".prev");
+            const nextBtn = document.querySelector(".next");
+            const progressContainer = document.getElementById("progress-container");
+            const progress = document.getElementById("progress");
+            const progressHead = document.getElementById("progress-head");
+            const currentTimeElem = document.getElementById("current-time");
+            const durationElem = document.getElementById("duration");
+            const titleElem = document.querySelector(".title");
+            const artistElem = document.querySelector(".artist");
+            const imageElem = document.querySelector(".cover-wrapper > img");
+            const modeBtn = document.querySelector(".mode");
+            const modeIcon = document.getElementById("mode-icon");
+            const tooltipEl = document.getElementById("mode-tooltip");
+
+            let isPlaying = false;
+            let songIndex = 0;
+            let isDragging = false;
+            let tooltipTimeout = null;
+
+            const audio = document.getElementById("player");
+
+            const playlist = [
+              { title: "エピクロスの虹はもう見えない", artist: "SYNC.ART'S feat.Misato", src: "Songs/Hidden Rainbows of Epicurus.mp3", image: "Covers/Epicurus.jpg" },
+              { title: "Purgatorium", artist: "しお月さま交響曲", src: "Songs/Purgatorium.mp3", image: "Covers/Purgatorium.jpg" },
+              { title: "san skia", artist: "ユアミトス", src: "Songs/san skia.mp3", image: "Covers/san skia.jpg" },
+              { title: "SATISFACTION", artist: "P*Light & Dj Noriken feat. KMNZ", src: "Songs/SATISFACTION.mp3", image: "Covers/SATISFACTION.jpg" },
+              { title: "world.execute(me);", artist: "Mili", src: "Songs/world.execute(me).mp3", image: "Covers/world.execute(me).jpg" },
+              { title: "Dialnote", artist: "七草くりむ", src: "Songs/Dialnote.mp3", image: "Covers/Dialnote.jpg" },
+              { title: "Dematerialized", artist: "In Love with A Ghost", src: "Songs/Dematerialized.mp3", image: "Covers/Dematerialized.jpg" },
+              { title: "Rugie", artist: "Feryquitous feat.Sennzai", src: "Songs/Rugie.mp3", image: "Covers/Rugie.jpg" }
+            ];
+
+            const modes = [
+              { name: "Playlist Loop", icon: "Icons/Playlist Loop.svg" },
+              { name: "Single Loop", icon: "Icons/Loop.svg" },
+              { name: "Shuffle", icon: "Icons/Shuffle.svg" }
+            ];
+            let modeIndex = 0;
+
+            function formatTime(seconds) {
+              if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
+              const mins = Math.floor(seconds / 60);
+              const secs = Math.floor(seconds % 60);
+              return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            }
+
+            function updatePlayIcon(playing) {
+              playBtn.src = playing ? "Icons/Playing.svg" : "Icons/Paused.svg";
+              playBtnWrapper.style.paddingLeft = playing ? "6px" : "9px";
+            }
+
+            function updateModeUI() {
+              const mode = modes[modeIndex];
+              modeIcon.src = mode.icon;
+              modeBtn.title = `Mode: ${mode.name}`;
+            }
+
+            function showTooltip(modeName) {
+              tooltipEl.textContent = modeName;
+              tooltipEl.classList.add("show");
+              clearTimeout(tooltipTimeout);
+              tooltipTimeout = setTimeout(() => tooltipEl.classList.remove("show"), 2000);
+            }
+
+            function tryPlayAudio() {
+              audio.play().then(() => {
+                isPlaying = true;
+                updatePlayIcon(true);
+              }).catch(() => {
+                isPlaying = false;
+                updatePlayIcon(false);
+              });
+            }
+
+            function togglePlayPause() {
+              if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                updatePlayIcon(false);
+              } else {
+                tryPlayAudio();
+              }
+            }
+
+            function loadSong(index, autoplay = false) {
+              songIndex = index;
+              const song = playlist[songIndex];
+              audio.src = song.src;
+
+              titleElem.textContent = song.title;
+              artistElem.textContent = song.artist;
+              imageElem.src = song.image;
+
+              progress.style.width = "0%";
+              progressHead.style.left = "0%";
+              currentTimeElem.textContent = "00:00";
+              durationElem.textContent = "00:00";
+
+              audio.onloadedmetadata = () => {
+                durationElem.textContent = formatTime(audio.duration);
+                if (autoplay) tryPlayAudio();
+              };
+
+              audio.ontimeupdate = updateProgress;
+              audio.onended = handleEnd;
+            }
+
+            function nextSong() {
+              const nextIndex = (songIndex + 1) % playlist.length;
+              loadSong(nextIndex, isPlaying);
+            }
+
+            function prevSong() {
+              const prevIndex = (songIndex - 1 + playlist.length) % playlist.length;
+              loadSong(prevIndex, isPlaying);
+            }
+
+            function handleEnd() {
+              const mode = modes[modeIndex].name;
+              if (mode === "Playlist Loop") nextSong();
+              else if (mode === "Single Loop") loadSong(songIndex, true);
+              else if (mode === "Shuffle") {
+                let newIndex;
+                do { newIndex = Math.floor(Math.random() * playlist.length); } while (newIndex === songIndex && playlist.length > 1);
+                loadSong(newIndex, true);
+              }
+            }
+
+            function updateProgress() {
+              if (!audio.duration || isDragging) return;
+              const percent = (audio.currentTime / audio.duration) * 100;
+              progress.style.width = `${percent}%`;
+              progressHead.style.left = `${percent}%`;
+              currentTimeElem.textContent = formatTime(audio.currentTime);
+            }
+
+            function seekFromClientX(clientX) {
+              const rect = progressContainer.getBoundingClientRect();
+              const offsetX = Math.min(Math.max(clientX - rect.left, 0), rect.width);
+              const percent = offsetX / rect.width;
+              const seekTime = percent * audio.duration || 0;
+              progress.style.width = `${percent * 100}%`;
+              progressHead.style.left = `${percent * 100}%`;
+              currentTimeElem.textContent = formatTime(seekTime);
+              return seekTime;
+            }
+
+            function startDrag(e) { isDragging = true; seekFromClientX(e.clientX || e.touches[0].clientX); }
+            function duringDrag(e) { if (!isDragging) return; seekFromClientX(e.clientX || e.touches[0].clientX); }
+            function endDrag(e) { if (!isDragging) return; audio.currentTime = seekFromClientX(e.clientX || e.changedTouches[0].clientX); isDragging = false; }
+
+            playBtnWrapper.addEventListener("click", togglePlayPause);
+            prevBtn.addEventListener("click", prevSong);
+            nextBtn.addEventListener("click", nextSong);
+            modeBtn.addEventListener("click", () => { modeIndex = (modeIndex + 1) % modes.length; updateModeUI(); showTooltip(modes[modeIndex].name); });
+
+            progressContainer.addEventListener("mousedown", startDrag);
+            window.addEventListener("mousemove", duringDrag);
+            window.addEventListener("mouseup", endDrag);
+
+            progressContainer.addEventListener("touchstart", startDrag, { passive: true });
+            window.addEventListener("touchmove", duringDrag, { passive: true });
+            window.addEventListener("touchend", endDrag, { passive: true });
+
+            updateModeUI();
+            loadSong(songIndex);
+        </script>
+    </body>
+</html>
